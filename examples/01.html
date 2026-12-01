@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 · 规则从哪里来，又由谁胜出</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .source-probe {
+      color: navy;
+      border-left: 6px solid currentColor;
+      padding-left: 10px;
+    }
+
+    .recovery-probe {
+      color: navy;
+      color: 12px; /* 故意使用错误的值，观察浏览器如何恢复。 */
+      border-bottom: 3px dashed currentColor;
+    }
+
+    .request-tree .route { text-decoration: underline; }
+    .request-tree > li[data-status="500"] { border-left: 6px double #942618; }
+    .request-tree > li + li { margin-top: 12px; }
+    .request-tree li { padding-left: 6px; }
+
+    .state-label::before { content: "○ "; }
+    .state-switch:checked + .state-label::before { content: "● "; }
+    .state-switch:checked + .state-label { font-weight: 700; }
+
+    @layer framework, application;
+    @layer framework {
+      #layer-normal, #layer-important { color: navy; }
+      #layer-important { color: navy !important; }
+      .reset-sample { padding-left: 12px; }
+    }
+    @layer application {
+      .layer-badge { color: darkgreen; }
+      .layer-urgent { color: darkgreen !important; }
+      .reset-sample { padding-left: 32px; }
+      .roll-layer { padding-left: revert-layer; }
+      .roll-origin { padding-left: revert; }
+      .use-initial { padding-left: initial; }
+    }
+
+    .weight-probe { color: navy; }
+    :where(#weight-target) { color: maroon; }
+    .order-probe { border-bottom: 4px dotted navy; }
+    .order-probe { border-bottom-style: solid; }
+
+    .inherit-parent { color: navy; padding-left: 18px; }
+    .inherit-parent > div { border-left: 2px dotted currentColor; }
+    .inherit-force { padding-left: inherit; }
+    .inherit-unset { color: unset; padding-left: unset; }
+    .reset-shelf { display: grid; gap: 6px; }
+    .reset-sample { border-left: 2px solid currentColor; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="实验导航"><a href="../index.html">实验目录</a> · <a href="../notes/01-foundations.md">本章笔记</a></nav>
+    <h1>规则从哪里来，又由谁胜出</h1>
+    <p>按 F12 检查标记的元素。在 Styles（样式）中逐条取消勾选声明，在 Computed（计算样式）中核对结果。刷新页面可还原修改。</p>
+  </header>
+  <main>
+    <section id="sources">
+      <h2>样式的三个入口</h2>
+      <p class="source-probe" style="color: maroon">GET /health · 200</p>
+      <p>在 Elements 中选中上面的响应行。取消其行内 color，观察文字与左边线由暗红变为藏青；在 head 中找到负责页面排版的外链样式表。</p>
+    </section>
+    <section id="recovery">
+      <h2>错误声明的影响范围</h2>
+      <p class="recovery-probe">产物写入成功 · artifact saved</p>
+      <p>在样式面板定位 .recovery-probe。将第二条 color 的 12px 改为 darkgreen，文字与虚线应一起变绿。原来的错误值没有阻止后续边框生效。</p>
+    </section>
+    <section id="matching">
+      <h2>选择器如何沿 DOM 匹配</h2>
+      <ul class="request-tree">
+        <li data-status="200"><span class="route">/health</span> · 200</li>
+        <li data-status="500"><span class="route">/orders</span> · 500
+          <ul><li data-status="500"><span class="route">/inventory</span> · 500</li></ul>
+        </li>
+      </ul>
+      <p>检查两个 500。只有 /orders 有双线左边框。把匹配属性的选择器里的 &gt; 改为空格，/inventory 也会出现双线。两行 500 的路径文字原本都有下划线。</p>
+    </section>
+    <section id="pseudo">
+      <h2>伪类选择状态，伪元素绘制标记</h2>
+      <input class="state-switch" type="checkbox" id="trace-switch">
+      <label class="state-label" for="trace-switch">显示慢请求</label>
+      <p>点击标签或聚焦复选框后按空格。空心圆变为实心圆，文字变粗。在 Elements 中展开 label 查看 ::before。</p>
+    </section>
+    <section id="layers">
+      <h2>普通声明与重要声明的层次</h2>
+      <p id="layer-normal" class="layer-badge">普通 · 用后声明的 application 层</p>
+      <p id="layer-important" class="layer-badge layer-urgent">重要 · 用先声明的 framework 层</p>
+      <p>选中第一行查看 color，取消 application 层的 darkgreen，文字变为藏青。选中第二行，取消 framework 层的重要 color，文字变为深绿。</p>
+    </section>
+    <section id="specificity">
+      <h2>层次相同时比较优先级与顺序</h2>
+      <p class="weight-probe order-probe" id="weight-target">发布目标 · staging</p>
+      <p>在规则中将 :where(#weight-target) 改成 #weight-target，文字由藏青变暗红。再关闭最后的 border-bottom-style，实线变点线。</p>
+    </section>
+    <section id="inheritance">
+      <h2>默认继承与显式继承</h2>
+      <div class="inherit-parent">
+        <div>默认 · 查看 color、padding-left</div>
+        <div class="inherit-force">inherit · 让内边距也跟随父元素</div>
+        <div class="inherit-unset">unset · 分别按属性默认行为取值</div>
+      </div>
+      <p>选中三个子 div，核对左内边距依次为 0、18、0px。把父元素的 18px 改为 30px，只有中间子元素自己的左内边距同步变为 30px。</p>
+    </section>
+    <section id="resets">
+      <h2>初始值、回退一层与回退来源</h2>
+      <div class="reset-shelf">
+        <div class="reset-sample">当前层</div>
+        <div class="reset-sample roll-layer">revert-layer</div>
+        <div class="reset-sample roll-origin">revert</div>
+        <div class="reset-sample use-initial">initial</div>
+      </div>
+      <p>在默认浏览器配置下，四行从左边线到文字的内边距依次为 32、12、0、0px。关闭第二行的 revert-layer，内边距回到 32px。</p>
+    </section>
+  </main>
+</body>
+</html>

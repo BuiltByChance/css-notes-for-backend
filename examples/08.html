@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>请求监控页排障 · CSS 实验</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .fixture { margin-block: 1rem; padding: .75rem; border: 1px solid #8ba6a4; }
+    .badge { display: inline-block; padding: .2em .65em; border-radius: .3em; color: white; }
+    #service .badge { background-color: #46515b; }
+    .badge[data-family="5xx"] { background-color: #9b2c20; }
+    .ruler { width: 200px; max-width: 100%; outline: 1px dashed #4b686c; }
+    .quota {
+      width: 50%; height: 1.25rem; padding-inline: 10px; border: 2px solid #10443c;
+      box-sizing: content-box; background-color: #94d3bd;
+    }
+    .viewport { width: min(100%, 320px); overflow: auto; border: 1px dashed #45666b; }
+    .request-line { display: grid; grid-template-columns: 1fr 5rem; gap: 8px; }
+    .route, .duration { padding-block: .4rem; background: #e4efec; }
+    .path-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #fit:checked ~ .viewport .request-line { grid-template-columns: minmax(0, 1fr) 5rem; }
+    .table-frame { margin-block: 1rem; max-width: 28rem; overflow: auto; }
+    .log { width: 100%; border-collapse: collapse; }
+    .log th, .log td { border: 1px solid #899d9f; padding: .4rem; text-align: start; }
+    .log caption { text-align: start; font-weight: bold; }
+    .log col:first-child { width: 4rem; }
+    #fixed-table:checked ~ .table-frame .log { table-layout: fixed; }
+    #fixed-table:checked ~ .table-frame .request-id { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="实验导航"><a href="../index.html">← 实验目录</a></nav>
+    <h1>请求监控页排障</h1>
+    <p>打开浏览器的元素检查器。前两个现场请直接编辑 Styles 中的声明，刷新页面可恢复初始条件。</p>
+    <section id="winner">
+      <h2>为什么 503 标签是灰色的？</h2>
+      <div id="service" class="fixture"><span class="badge" data-family="5xx">503 · 服务不可用</span></div>
+      <p>检查标签，在 Styles 中筛选 background-color。暂时停用获胜声明，记录新的颜色与来源。</p>
+    </section>
+    <section id="measured">
+      <h2>为什么 50% 占了超过一半？</h2>
+      <div class="ruler"><div class="quota"></div></div>
+      <p>虚线标尺在空间充足时宽 200px。检查绿色条的内容、内边距与边框，把 box-sizing 改成 border-box，再量一次。</p>
+    </section>
+    <section id="trace-grid">
+      <h2>为什么一串路径能挤走耗时列？</h2>
+      <input id="fit" type="checkbox"> <label for="fit">允许路径轨道缩小</label>
+      <div class="viewport">
+        <div class="request-line">
+          <div class="route"><code class="path-text">/api/v1/traces/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef</code></div>
+          <div class="duration">128 ms</div>
+        </div>
+      </div>
+      <p>打开 Grid 叠加层。比较开关前后第一列的宽度、右列的位置和局部滚动条。</p>
+    </section>
+    <section id="data-table">
+      <h2>怎样让请求 ID 完整可读，同时保留状态列？</h2>
+      <input id="fixed-table" type="checkbox"> <label for="fixed-table">固定列布局，并允许 ID 折行</label>
+      <div class="table-frame">
+        <table class="log">
+          <caption>最近请求</caption>
+          <colgroup><col><col></colgroup>
+          <thead><tr><th scope="col">状态</th><th scope="col">请求 ID</th></tr></thead>
+          <tbody><tr><td>200</td><td class="request-id"><code>c93f8a710f2e4dd0a00bc93f8a710f2e4dd0a00bc93f8a710f2e4dd0a00b</code></td></tr></tbody>
+        </table>
+      </div>
+      <p>先试着横向滚动。切换后读到 ID 的最后四位，再在 Styles 里单独停用 overflow-wrap，观察列宽和文字各自的变化。</p>
+    </section>
+  </main>
+</body>
+</html>

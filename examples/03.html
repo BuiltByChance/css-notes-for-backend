@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>正常流与定位 · CSS 布局实验</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .stage {
+      margin-block: 1rem;
+      padding: 12px;
+      background: #eef4f5;
+      color: #203b45;
+    }
+    .stage *, .stage { box-sizing: border-box; }
+    label { cursor: pointer; }
+    .flow-tag, .float-chip, .moved, .marker, .pin, .sticky-title, .stack-child {
+      background: #175767;
+      color: white;
+    }
+    .flow-sample { line-height: 2; }
+    .flow-tag { width: 108px; }
+    #as-inline-block:checked ~ .flow-sample .flow-tag { display: inline-block; }
+    #as-block:checked ~ .flow-sample .flow-tag { display: block; }
+    .float-stage { display: flow-root; }
+    .float-parent { border: 2px dashed #315763; }
+    .float-chip { float: left; width: 86px; height: 60px; text-align: center; }
+    .float-caption { margin: 0; line-height: 1.5; }
+    #contain-float:checked ~ .float-stage .float-parent { display: flow-root; }
+    .shift-stage { display: flow-root; padding-bottom: 26px; }
+    .moved, .neighbor { width: 96px; height: 32px; line-height: 32px; text-align: center; }
+    .neighbor, .stack-front { background: #f3d2a5; color: #482600; }
+    #shift:checked ~ .shift-stage .moved { position: relative; left: 32px; top: 14px; }
+    .absolute-stage { position: relative; padding: 34px 16px 12px; }
+    .job-card { padding: 30px 8px 8px; border: 2px dashed #315763; }
+    .marker, .pin { padding: 2px 8px; }
+    .marker { position: absolute; right: 0; top: 0; }
+    #anchor-card:checked ~ .absolute-stage .job-card { position: relative; }
+    .fixed-stage { min-height: 90px; border: 2px dashed #315763; }
+    .pin { display: none; position: fixed; right: 10px; bottom: 10px; z-index: 10; }
+    #show-fixed:checked ~ .fixed-stage .pin { display: block; }
+    #local-fixed:checked ~ .fixed-stage { transform: translateX(0); }
+    .log-scroll { height: 144px; padding: 0; overflow: auto; border: 2px solid #55727c; }
+    .log-day { min-height: 210px; }
+    .log-day p { margin: 0; padding: 14px 10px; }
+    .sticky-title { margin: 0; padding: 5px 10px; font-size: 1rem; position: sticky; top: 0; }
+    #release-sticky:checked ~ .log-scroll .sticky-title { top: auto; }
+    .stack-stage { position: relative; isolation: isolate; height: 104px; }
+    .stack-back { position: relative; z-index: 1; }
+    .stack-child, .stack-front { position: absolute; padding: 8px; }
+    .stack-child { z-index: 999; top: 10px; left: 0; width: 150px; height: 54px; }
+    .stack-front { z-index: 2; top: 38px; left: 30px; width: 150px; }
+    #raise-parent:checked ~ .stack-stage .stack-back { z-index: 3; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="实验导航"><a href="../index.html">返回实验目录</a> · <a href="04.html">下一组：Flex 与 Grid</a></nav>
+      <h1>正常流与定位</h1>
+      <p>逐项切换开关。想复查尺寸时，在开发者工具的 Elements 面板选择色块，查看盒模型。</p>
+    </header>
+
+    <section id="flow-display">
+      <h2>行内标签会接受宽度吗？</h2>
+      <p>两枚短标签都声明了 <code>width: 108px</code>。选择显示方式，观察标签的宽度和后续文字的位置。</p>
+      <input type="radio" name="display" id="as-inline" checked> <label for="as-inline">inline</label>
+      <input type="radio" name="display" id="as-inline-block"> <label for="as-inline-block">inline-block</label>
+      <input type="radio" name="display" id="as-block"> <label for="as-block">block</label>
+      <div class="stage flow-sample">请求 <span class="flow-tag">GET</span> <span class="flow-tag">200</span> 已结束。</div>
+    </section>
+
+    <section id="float-bfc">
+      <h2>父盒会包住浮动图标吗？</h2>
+      <p>虚线父盒内只有一个 60px 高的浮动元素。观察父盒的底边和紧随它的说明文字。</p>
+      <input type="checkbox" id="contain-float"> <label for="contain-float">给虚线父盒设置 display: flow-root</label>
+      <div class="stage float-stage">
+        <div class="float-parent"><div class="float-chip">日志图标</div></div>
+        <p class="float-caption">这是父盒之后的摘要。摘要起点会随浮动与格式化上下文的关系改变。</p>
+      </div>
+    </section>
+
+    <section id="relative">
+      <h2>相对定位会移动下一项吗？</h2>
+      <input type="checkbox" id="shift"> <label for="shift">第一项向右偏移 32px，向下偏移 14px</label>
+      <div class="stage shift-stage"><div class="moved">第一项</div><div class="neighbor">第二项</div></div>
+    </section>
+
+    <section id="absolute">
+      <h2>状态标签靠哪个右上角？</h2>
+      <p>浅色外框已有相对定位。标签属于虚线卡片，使用绝对定位和 <code>top: 0; right: 0</code>。</p>
+      <input type="checkbox" id="anchor-card"> <label for="anchor-card">给虚线卡片设置 position: relative</label>
+      <div class="stage absolute-stage">
+        <div class="job-card">任务 #42 <span class="marker">执行中</span></div>
+      </div>
+    </section>
+
+    <section id="fixed">
+      <h2>固定定位参照哪个矩形？</h2>
+      <p>显示提示后滚动页面，再开启祖先变换并重试。结束时可关闭提示。</p>
+      <input type="checkbox" id="show-fixed"> <label for="show-fixed">显示固定提示</label>
+      <input type="checkbox" id="local-fixed"> <label for="local-fixed">给虚线祖先设置 transform: translateX(0)</label>
+      <div class="stage fixed-stage">部署任务的状态区<span class="pin">部署完成</span></div>
+    </section>
+
+    <section id="sticky">
+      <h2>日志日期能吸附多久？</h2>
+      <p>在日志框内滚动，或聚焦后按方向键。第一天的标题将让位给第二天；切换开关再滚回顶部观察。</p>
+      <input type="checkbox" id="release-sticky"> <label for="release-sticky">把 top 从 0 改为 auto</label>
+      <div class="stage log-scroll" tabindex="0" role="region" aria-label="可滚动的日志">
+        <div class="log-day"><h3 class="sticky-title">周一</h3><p>启动队列</p><p>处理订单</p><p>写入归档</p></div>
+        <div class="log-day"><h3 class="sticky-title">周二</h3><p>清理缓存</p><p>重建索引</p><p>生成报表</p></div>
+      </div>
+    </section>
+
+    <section id="stacking">
+      <h2>为什么 999 会被 2 遮住？</h2>
+      <p>蓝色按钮在层级为 1 的父盒中，橙色消息与该父盒同级。切换后观察交叠区域。</p>
+      <input type="checkbox" id="raise-parent"> <label for="raise-parent">把蓝色按钮父盒的 z-index 从 1 改为 3</label>
+      <div class="stage stack-stage">
+        <div class="stack-back"><div class="stack-child">子项 · 999</div></div>
+        <div class="stack-front">同级消息 · 2</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

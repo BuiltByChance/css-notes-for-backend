@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS 实验目录 · 写给后端开发者的 CSS 复习笔记</title>
+  <link rel="stylesheet" href="assets/lab.css">
+  <style>
+    body { background: #f6f7f3; }
+    header, main { max-width: 60rem; }
+    header { padding-block-start: clamp(2rem, 7vw, 5rem); }
+    header p { max-width: 42rem; }
+    h1 { margin-block: .35em; }
+    .reading { display: inline-block; padding-block: .4rem; }
+    .chapters {
+      display: grid; gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    }
+    .chapter { background: white; border-top: 3px solid #286760; padding: 1rem 1.25rem; }
+    .chapter h2 { font-size: 1.2rem; margin-block: 0 .8rem; }
+    .chapter h2 span { font-family: "IBM Plex Mono", Consolas, monospace; color: #4d6965; margin-inline-end: .65em; }
+    .chapter summary { color: #244849; }
+    .chapter ul { margin-block: .65rem 0; padding-inline-start: 1.4rem; }
+    .chapter li { margin-block: .3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="reading" href="https://github.com/BuiltByChance/css-notes-for-backend#readme">阅读 GitHub 笔记 ↗</a>
+    <h1>CSS 实验目录</h1>
+    <p>为后端开发者准备的 49 个浏览器实验。选择章节从头练，或展开列表，直接定位一个你想验证的规则。</p>
+  </header>
+  <main class="chapters" aria-label="按章选择实验">
+    <article class="chapter">
+      <h2><span>01</span><a href="examples/01.html">选择器与层叠</a></h2>
+      <details open>
+        <summary>查看 8 个实验</summary>
+        <ul>
+          <li><a href="examples/01.html#sources">样式的三个入口</a></li>
+          <li><a href="examples/01.html#recovery">错误声明的影响范围</a></li>
+          <li><a href="examples/01.html#matching">选择器如何沿 DOM 匹配</a></li>
+          <li><a href="examples/01.html#pseudo">伪类选择状态，伪元素绘制标记</a></li>
+          <li><a href="examples/01.html#layers">普通声明与重要声明的层次</a></li>
+          <li><a href="examples/01.html#specificity">层次相同时比较优先级与顺序</a></li>
+          <li><a href="examples/01.html#inheritance">默认继承与显式继承</a></li>
+          <li><a href="examples/01.html#resets">初始值、回退一层与回退来源</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>02</span><a href="examples/02.html">值、单位与盒模型</a></h2>
+      <details>
+        <summary>查看 7 个实验</summary>
+        <ul>
+          <li><a href="examples/02.html#units">em 和 rem 分别参照谁</a></li>
+          <li><a href="examples/02.html#percentages">同一百分比可能有不同参照</a></li>
+          <li><a href="examples/02.html#math">用 calc 计算，用 clamp 设限</a></li>
+          <li><a href="examples/02.html#variables">自定义属性、继承与替代值</a></li>
+          <li><a href="examples/02.html#box-sizing">width 量到哪一条边</a></li>
+          <li><a href="examples/02.html#collapse">相邻块的外边距折叠</a></li>
+          <li><a href="examples/02.html#overflow">固定日志窗口与可滚动溢出</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>03</span><a href="examples/03.html">正常流与定位</a></h2>
+      <details>
+        <summary>查看 7 个实验</summary>
+        <ul>
+          <li><a href="examples/03.html#flow-display">行内标签会接受宽度吗？</a></li>
+          <li><a href="examples/03.html#float-bfc">父盒会包住浮动图标吗？</a></li>
+          <li><a href="examples/03.html#relative">相对定位会移动下一项吗？</a></li>
+          <li><a href="examples/03.html#absolute">状态标签靠哪个右上角？</a></li>
+          <li><a href="examples/03.html#fixed">固定定位参照哪个矩形？</a></li>
+          <li><a href="examples/03.html#sticky">日志日期能吸附多久？</a></li>
+          <li><a href="examples/03.html#stacking">为什么 999 会被 2 遮住？</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>04</span><a href="examples/04.html">Flex 与 Grid</a></h2>
+      <details>
+        <summary>查看 7 个实验</summary>
+        <ul>
+          <li><a href="examples/04.html#axes">换主轴后，两个对齐属性管哪一边？</a></li>
+          <li><a href="examples/04.html#wrap">三枚标签能装进一行吗？</a></li>
+          <li><a href="examples/04.html#flex-space">怎样分配空余或不足的宽度？</a></li>
+          <li><a href="examples/04.html#flex-min">长请求路径为何挤走状态码？</a></li>
+          <li><a href="examples/04.html#tracks">fr 分哪一部分宽度？</a></li>
+          <li><a href="examples/04.html#placement">跨两列后，后续项目落在哪里？</a></li>
+          <li><a href="examples/04.html#gap">间距占用轨道的宽度吗？</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>05</span><a href="examples/05.html">响应式布局</a></h2>
+      <details>
+        <summary>查看 5 个实验</summary>
+        <ul>
+          <li><a href="examples/05.html#viewport">移动端如何确定布局视口</a></li>
+          <li><a href="examples/05.html#media">整个页面何时切换列数</a></li>
+          <li><a href="examples/05.html#container">同一张卡片进入不同宽度的插槽</a></li>
+          <li><a href="examples/05.html#clamp">给流式尺寸设上下限</a></li>
+          <li><a href="examples/05.html#image-fit">宽图进入正方形缩略图时会丢掉什么</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>06</span><a href="examples/06.html">文字与可访问性</a></h2>
+      <details>
+        <summary>查看 6 个实验</summary>
+        <ul>
+          <li><a href="examples/06.html#font-fallback">检查实际渲染的字体</a></li>
+          <li><a href="examples/06.html#line-height">同为 1.5 倍的父行高，为何子行距不同</a></li>
+          <li><a href="examples/06.html#long-text">给同一个 Trace ID 两种展示策略</a></li>
+          <li><a href="examples/06.html#contrast">检查白底上的状态文字</a></li>
+          <li><a href="examples/06.html#focus">用指针和键盘触发同一操作</a></li>
+          <li><a href="examples/06.html#logical">同一份组件样式支持两种书写方向</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>07</span><a href="examples/07.html">绘制与动效</a></h2>
+      <details>
+        <summary>查看 5 个实验</summary>
+        <ul>
+          <li><a href="examples/07.html#background">背景的绘制顺序</a></li>
+          <li><a href="examples/07.html#transform">视觉坐标与布局占位</a></li>
+          <li><a href="examples/07.html#transition">两个状态之间的过渡</a></li>
+          <li><a href="examples/07.html#animation">关键帧、持续时间与结束状态</a></li>
+          <li><a href="examples/07.html#reduce">响应减少动态效果偏好</a></li>
+        </ul>
+      </details>
+    </article>
+    <article class="chapter">
+      <h2><span>08</span><a href="examples/08.html">请求监控页排障</a></h2>
+      <details>
+        <summary>查看 4 个实验</summary>
+        <ul>
+          <li><a href="examples/08.html#winner">为什么 503 标签是灰色的？</a></li>
+          <li><a href="examples/08.html#measured">为什么 50% 占了超过一半？</a></li>
+          <li><a href="examples/08.html#trace-grid">为什么一串路径能挤走耗时列？</a></li>
+          <li><a href="examples/08.html#data-table">怎样让请求 ID 完整可读，同时保留状态列？</a></li>
+        </ul>
+      </details>
+    </article>
+  </main>
+</body>
+</html>

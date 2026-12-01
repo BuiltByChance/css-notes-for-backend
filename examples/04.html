@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flex 与 Grid · CSS 布局实验</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    label { cursor: pointer; }
+    .viewport { overflow-x: auto; padding-block: 8px; margin-block: 6px; }
+    .frame {
+      background: #e9f1f1;
+      color: #18333e;
+      box-shadow: inset 0 0 0 1px #547079;
+    }
+    .frame, .frame * { box-sizing: border-box; }
+    .tile {
+      background: #215e6e;
+      color: white;
+      box-shadow: inset 0 0 0 1px #103e4b;
+      text-align: center;
+      line-height: 28px;
+    }
+    .tile:nth-child(even) { background: #f2c995; color: #302000; }
+    .axes-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      width: 196px;
+      height: 112px;
+    }
+    .axes-row .tile { width: 48px; }
+    #use-column:checked ~ .viewport .axes-row { flex-direction: column; }
+    .wrap-row { display: flex; width: 190px; gap: 8px; }
+    .wrap-row .tile { flex: 0 0 72px; }
+    #use-wrap:checked ~ .viewport .wrap-row { flex-wrap: wrap; }
+    .space-row { display: flex; width: 300px; }
+    .space-row .tile { flex: 1 1 60px; min-width: 0; }
+    .space-row .tile + .tile { flex-basis: 120px; }
+    #shrink-row:checked ~ .viewport .space-row { width: 120px; }
+    .path-row { display: flex; gap: 8px; width: 256px; }
+    .path-item { flex: 1 1 auto; background: #d9e9ee; }
+    .path-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .path-state { flex: 0 0 64px; }
+    #allow-shrink:checked ~ .viewport .path-item { min-width: 0; }
+    .tracks {
+      display: grid;
+      grid-template-columns: 60px 1fr 2fr;
+      column-gap: 10px;
+      width: 320px;
+    }
+    .track-token { display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #long-token:checked ~ .viewport .track-token { display: block; }
+    #floor-zero:checked ~ .viewport .tracks { grid-template-columns: 60px minmax(0, 1fr) 2fr; }
+    .placement, .gutter { display: grid; }
+    .placement { width: 234px; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #span-item:checked ~ .viewport .placement .tile:first-child { grid-column: 1 / span 2; }
+    .gutter { width: 180px; grid-template-columns: repeat(2, 1fr); }
+    #use-gap:checked ~ .viewport .gutter { gap: 12px 24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="实验导航"><a href="../index.html">返回实验目录</a> · <a href="03.html">上一组：正常流与定位</a></nav>
+      <h1>Flex 与 Grid</h1>
+      <p>色块的大小与位置由 CSS 直接计算。打开开发者工具的布局叠加层，可查看每条 Flex 行或每条 Grid 网格线。</p>
+    </header>
+
+    <section id="axes">
+      <h2>换主轴后，两个对齐属性管哪一边？</h2>
+      <p>容器始终使用 <code>justify-content: space-between</code> 和 <code>align-items: center</code>。</p>
+      <input type="checkbox" id="use-column"> <label for="use-column">把 flex-direction 从 row 改为 column</label>
+      <div class="viewport"><div class="frame axes-row"><div class="tile">A</div><div class="tile">B</div></div></div>
+    </section>
+
+    <section id="wrap">
+      <h2>三枚标签能装进一行吗？</h2>
+      <p>容器宽 190px，三个项目各宽 72px，间隔 8px。浅色框标出容器的范围。</p>
+      <input type="checkbox" id="use-wrap"> <label for="use-wrap">开启 flex-wrap: wrap</label>
+      <div class="viewport"><div class="frame wrap-row"><div class="tile">API</div><div class="tile">队列</div><div class="tile">缓存</div></div></div>
+    </section>
+
+    <section id="flex-space">
+      <h2>怎样分配空余或不足的宽度？</h2>
+      <p>A、B 的基准宽分别为 60px、120px，增长与收缩系数均为 1。先在纸上算出结果，再检查色块宽度。</p>
+      <input type="checkbox" id="shrink-row"> <label for="shrink-row">把容器从 300px 缩到 120px</label>
+      <div class="viewport"><div class="frame space-row"><div class="tile">A</div><div class="tile">B</div></div></div>
+    </section>
+
+    <section id="flex-min">
+      <h2>长请求路径为何挤走状态码？</h2>
+      <p>浅色框宽 256px。路径文本已配置单行省略，状态码占 64px，间隔 8px。</p>
+      <input type="checkbox" id="allow-shrink"> <label for="allow-shrink">给直接 Flex 子项 .path-item 设置 min-width: 0</label>
+      <div class="viewport"><div class="frame path-row">
+        <div class="path-item"><code class="path-text">/artifacts/by-digest/sha256/5eaacc5557ca282d66497b005bc3ec563cc8</code></div>
+        <div class="tile path-state">200</div>
+      </div></div>
+    </section>
+
+    <section id="tracks">
+      <h2>fr 分哪一部分宽度？</h2>
+      <p>容器宽 320px，三列分别为 60px、1fr 和 2fr，列间距为 10px。先打开长标识，再改变第二列的下限。</p>
+      <input type="checkbox" id="long-token"> <label for="long-token">在第二列插入不可换行的长标识</label>
+      <input type="checkbox" id="floor-zero"> <label for="floor-zero">第二列改为 minmax(0, 1fr)</label>
+      <div class="viewport"><div class="frame tracks">
+        <div class="tile">ID</div>
+        <div class="tile">服务<code class="track-token">service_2aadf0e636b7f6084ee6560412237c91d97743e3</code></div>
+        <div class="tile">状态</div>
+      </div></div>
+    </section>
+
+    <section id="placement">
+      <h2>跨两列后，后续项目落在哪里？</h2>
+      <p>显式网格有三列，A 到 D 按 DOM 顺序排列。观察 B、C 的位置和第二行从何而来。</p>
+      <input type="checkbox" id="span-item"> <label for="span-item">令 A 从第 1 条列线开始跨两列</label>
+      <div class="viewport"><div class="frame placement"><div class="tile">A</div><div class="tile">B</div><div class="tile">C</div><div class="tile">D</div></div></div>
+    </section>
+
+    <section id="gap">
+      <h2>间距占用轨道的宽度吗？</h2>
+      <p>两列平分 180px。切换后观察行间与列间的距离，并检查第一列的宽度。</p>
+      <input type="checkbox" id="use-gap"> <label for="use-gap">设置 gap: 12px 24px</label>
+      <div class="viewport"><div class="frame gutter"><div class="tile">A</div><div class="tile">B</div><div class="tile">C</div><div class="tile">D</div></div></div>
+    </section>
+  </main>
+</body>
+</html>

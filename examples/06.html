@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文本与可访问性实验 · CSS 复习笔记</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .font-probe {
+      font: 20px/1.5 "Missing Font CSS Lab 06", monospace;
+      background: #e7f1ed;
+      color: #152a25;
+    }
+    .font-probe span { display: inline-block; border-inline-end: 2px solid; }
+    .leading { font-size: 16px; padding-inline-start: 0.75rem; border-inline-start: 3px solid #176b59; }
+    .leading-unitless { line-height: 1.5; }
+    .leading-percent { line-height: 150%; }
+    .log-line { font-size: 20px; }
+    .request-id {
+      display: block;
+      width: 14ch;
+      max-width: 100%;
+      font: 16px/1.5 monospace;
+      padding: 0;
+      background: #e7f1ed;
+      color: #152a25;
+    }
+    .wrapped { overflow-wrap: anywhere; }
+    .truncated { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .full-id { overflow-wrap: anywhere; }
+    .contrast-sample {
+      display: inline-block;
+      font: 400 16px/1.5 sans-serif;
+      padding: 0.5rem;
+      background: #fff;
+      color: #777;
+    }
+    #darken:checked ~ .contrast-sample { color: #767676; }
+    .retry {
+      padding: 0.5rem 0.9rem;
+      border: 2px solid #155144;
+      background: #fff;
+      color: #155144;
+      font: inherit;
+    }
+    .retry:hover { background: #e0eee9; }
+    .retry:active { background: #b4d9ce; }
+    .retry:focus-visible { outline: 3px solid #3836ac; outline-offset: 3px; }
+    .direction-probe {
+      border: 0;
+      border-inline-start: 6px solid #176b59;
+      padding-block: 0.5rem;
+      padding-inline: 16px 0;
+      text-align: start;
+      background: #e7f1ed;
+      color: #152a25;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav><a href="../index.html">返回实验目录</a></nav>
+    <h1>文本与可访问性实验</h1>
+    <p>以请求日志为例，逐项检查字体、长标识符、状态信息和键盘操作。</p>
+  </header>
+  <main>
+    <section id="font-fallback">
+      <h2>检查实际渲染的字体</h2>
+      <p>字体栈首项故意指向一个虚构字体，末项为 monospace。检查两行末端竖线是否对齐，在 DevTools 的 Rendered Fonts 中查看字形实际使用的字体。</p>
+      <div class="font-probe"><span>WWWWWW</span><br><span>iiiiii</span></div>
+    </section>
+    <section id="line-height">
+      <h2>同为 1.5 倍的父行高，为何子行距不同</h2>
+      <p>两组父元素字号均为 16px，子元素均为 20px。逐个查看子元素的计算行高。</p>
+      <p>父级 <code>line-height: 1.5</code></p>
+      <div class="leading leading-unitless"><div class="log-line">任务开始<br>任务完成</div></div>
+      <p>父级 <code>line-height: 150%</code></p>
+      <div class="leading leading-percent"><div class="log-line">任务开始<br>任务完成</div></div>
+    </section>
+    <section id="long-text">
+      <h2>给同一个 Trace ID 两种展示策略</h2>
+      <p>第一处允许长字符串换行，第二处将单行限制在 14ch。可以展开下方详情核对原文。</p>
+      <p>详情页</p><code class="request-id wrapped">8f32ae91450d4cbf83e791bf5ef10aa7</code>
+      <p>列表行</p><code class="request-id truncated">8f32ae91450d4cbf83e791bf5ef10aa7</code>
+      <details><summary>查看完整 Trace ID</summary><code class="full-id">8f32ae91450d4cbf83e791bf5ef10aa7</code></details>
+    </section>
+    <section id="contrast">
+      <h2>检查白底上的状态文字</h2>
+      <p>样本文字为 16px、正常字重。先用开发者工具检查默认的 #777，再勾选并复查。</p>
+      <input type="checkbox" id="darken"><label for="darken">将灰度从 #777 改为 #767676</label>
+      <p class="contrast-sample">请求失败 · HTTP 503</p>
+    </section>
+    <section id="focus">
+      <h2>用指针和键盘触发同一操作</h2>
+      <p>悬停按钮，然后按住主鼠标键观察底色。松开后按 Tab，再用 Shift + Tab 回到按钮，检查焦点轮廓。按 Enter 或空格进行一次模拟重试。</p>
+      <button type="button" class="retry">模拟重试</button>
+      <output id="attempts" aria-live="polite">已重试 0 次</output>
+    </section>
+    <section id="logical">
+      <h2>同一份组件样式支持两种书写方向</h2>
+      <p>切换 dir，观察绿色边框、16px 内边距以及文字对齐方向。</p>
+      <label for="dir-select">文字方向</label>
+      <select id="dir-select"><option value="ltr">ltr（从左到右）</option><option value="rtl">rtl（从右到左）</option></select>
+      <p class="direction-probe" dir="ltr"><bdi>HTTP 200</bdi></p>
+    </section>
+  </main>
+  <script>
+    let attempts = 0;
+    document.querySelector(".retry").addEventListener("click", () => {
+      attempts += 1;
+      document.querySelector("#attempts").value = "已重试 " + attempts + " 次";
+    });
+    document.querySelector("#dir-select").addEventListener("change", (event) => {
+      document.querySelector(".direction-probe").dir = event.target.value;
+    });
+  </script>
+</body>
+</html>

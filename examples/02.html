@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 · 从声明的值到屏幕上的盒子</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    /* 固定本页的实验基准，便于复算 rem。 */
+    html { font-size: 16px; }
+    .ruler { display: block; height: 12px; background: #16635e; }
+    .unit-group { font-size: 20px; }
+    .em-ruler { font-size: 1.5em; width: 4em; }
+    .rem-ruler { width: 4rem; }
+
+    .percent-parent {
+      width: 200px;
+      height: 80px;
+      box-sizing: content-box;
+      padding: 0;
+      background: #d5e4ea;
+    }
+    .percent-child {
+      width: 50%;
+      height: 50%;
+      padding-top: 10%;
+      box-sizing: content-box;
+      color: white;
+      background: #174f66;
+    }
+
+    .math-track { width: 160px; background: #d5e4ea; }
+    #narrow:checked ~ .math-track { width: 96px; }
+    #wide:checked ~ .math-track { width: 224px; }
+    .math-clamp { width: clamp(64px, 50%, 96px); }
+    .math-calc { width: calc(50% - 8px); background: #944d22; }
+
+    .meter-track { width: 200px; background: #d5e4ea; }
+    .tenant { --quota-width: 90px; }
+    .tenant-custom { --quota-width: 120px; }
+    .tenant-invalid { --quota-width: tomato; }
+    .quota-meter {
+      width: 36px;
+      width: var(--quota-width, 60px);
+    }
+
+    .sized-box {
+      width: 150px;
+      height: auto;
+      margin: 8px 10px;
+      padding: 4px 12px;
+      border: 3px solid #174f66;
+      background: #e1f0f1;
+      color: #163c49;
+    }
+    .size-content { box-sizing: content-box; }
+    .size-border { box-sizing: border-box; }
+
+    .gap-stack {
+      border: 1px solid #47626c;
+      background: #eef3f4;
+      padding: 0;
+    }
+    .gap-flex { display: flex; flex-direction: column; gap: 0; }
+    .gap-stack > div { padding: 2px 8px; background: #d2e8e6; color: #193d3d; }
+    .gap-first { margin: 0 0 24px; }
+    .gap-second { margin: 12px 0 0; }
+    .log-window {
+      box-sizing: content-box;
+      max-height: 66px;
+      overflow: auto;
+      line-height: 22px;
+      padding: 0;
+      border: 2px solid #174f66;
+    }
+    #expand-log:checked ~ .log-window { max-height: none; }
+    .log-window > div { line-height: 22px; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="实验导航"><a href="../index.html">实验目录</a> · <a href="../notes/02-values-box.md">本章笔记</a></nav>
+    <h1>从声明的值到屏幕上的盒子</h1>
+    <p>选中每根色条，在开发者工具的盒模型面板核对宽度、高度和内边距。所有长度都以 CSS 像素计。</p>
+  </header>
+  <main>
+    <section id="units">
+      <h2>em 和 rem 分别参照谁</h2>
+      <div class="unit-group">
+        <p>4em · 色条自身字号为父元素的 1.5 倍</p>
+        <div class="ruler em-ruler"></div>
+        <p>4rem · 根字号固定为 16px</p>
+        <div class="ruler rem-ruler"></div>
+      </div>
+      <p>把 .unit-group 的字号从 20px 改为 24px。第一根由 120px 增至 144px，第二根保持 64px。</p>
+    </section>
+    <section id="percentages">
+      <h2>同一百分比可能有不同参照</h2>
+      <div class="percent-parent"><div class="percent-child">50% × 50%</div></div>
+      <p>查看深色盒的内容尺寸（100 × 40px）和上内边距（20px）。将浅色父盒宽度改为 240px，高度保持 80px：内容宽变成 120px，上内边距变成 24px。</p>
+    </section>
+    <section id="math">
+      <h2>用 calc 计算，用 clamp 设限</h2>
+      <fieldset>
+        <legend>轨道宽度</legend>
+        <input type="radio" name="track" id="narrow"><label for="narrow">96px</label>
+        <input type="radio" name="track" id="medium" checked><label for="medium">160px</label>
+        <input type="radio" name="track" id="wide"><label for="wide">224px</label>
+        <p>上轨 · clamp(64px, 50%, 96px)</p>
+        <div class="math-track"><div class="ruler math-clamp"></div></div>
+        <p>下轨 · calc(50% - 8px)</p>
+        <div class="math-track"><div class="ruler math-calc"></div></div>
+      </fieldset>
+      <p>轮流选择三个宽度。两根色条从上到下的宽度依次为 (64, 40)、(80, 72)、(96, 104)px。</p>
+    </section>
+    <section id="variables">
+      <h2>自定义属性、继承与替代值</h2>
+      <p>无配置 · 使用替代值</p>
+      <div class="meter-track"><div class="ruler quota-meter"></div></div>
+      <div class="tenant">
+        <p>租户配置 · 继承 90px</p>
+        <div class="meter-track"><div class="ruler quota-meter"></div></div>
+        <p>本地覆盖 · 使用 120px</p>
+        <div class="meter-track tenant-custom"><div class="ruler quota-meter"></div></div>
+        <p>错误类型 · tomato 不能充当宽度</p>
+        <div class="meter-track tenant-invalid"><div class="ruler quota-meter"></div></div>
+      </div>
+      <p>四根色条依次为 60、90、120、200px。取消 .tenant-invalid 上的变量声明，最后一根改为继承租户的 90px。</p>
+    </section>
+    <section id="box-sizing">
+      <h2>width 量到哪一条边</h2>
+      <div class="sized-box size-content">content-box</div>
+      <div class="sized-box size-border">border-box</div>
+      <p>两个盒子都写了 150px；水平内边距各 12px，边框各 3px。边框盒实测应为 180px 与 150px。把边框改为 5px，重新量两次。</p>
+    </section>
+    <section id="collapse">
+      <h2>相邻块的外边距折叠</h2>
+      <p>普通块布局</p>
+      <div class="gap-stack">
+        <div class="gap-first">结束请求 · margin-bottom: 24px</div>
+        <div class="gap-second">接收请求 · margin-top: 12px</div>
+      </div>
+      <p>纵向 Flex 布局</p>
+      <div class="gap-stack gap-flex">
+        <div class="gap-first">结束请求 · margin-bottom: 24px</div>
+        <div class="gap-second">接收请求 · margin-top: 12px</div>
+      </div>
+      <p>比较浅色间隙。第一组为 24px，第二组为 36px。把第二项的上外边距改成 32px，再量会得到 32px 和 56px。</p>
+    </section>
+    <section id="overflow">
+      <h2>固定日志窗口与可滚动溢出</h2>
+      <input type="checkbox" id="expand-log"><label for="expand-log">解除 66px 高度上限</label>
+      <div class="log-window" tabindex="0" role="region" aria-label="请求日志">
+        <div>01 · OPEN</div><div>02 · AUTH</div><div>03 · READ</div>
+        <div>04 · SEND</div><div>05 · FLUSH</div><div>06 · DONE</div>
+      </div>
+      <p>向下滚动日志读到 DONE。勾选上方选项后六行全部展开；两种状态使用同一个 overflow: auto。</p>
+    </section>
+  </main>
+</body>
+</html>

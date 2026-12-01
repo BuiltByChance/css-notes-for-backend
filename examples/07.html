@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>绘制与动效 · CSS 实验</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .sheet {
+      width: min(15rem, 90%); height: 5rem; margin-block: 1rem;
+      border: 2px solid #294752;
+      background-color: #f5eedc;
+      background-image: linear-gradient(#0d675e, #0d675e), linear-gradient(#d6a642, #d6a642);
+      background-size: 40% 100%, 100% 50%;
+      background-repeat: no-repeat;
+    }
+    #swap:checked ~ .sheet { background-size: 100% 50%, 40% 100%; background-image: linear-gradient(#d6a642, #d6a642), linear-gradient(#0d675e, #0d675e); }
+    .track {
+      margin-block: 1rem; padding: 0.65rem;
+      border: 1px dashed #667d80; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .chip, .token {
+      background: #095958; color: white; border-radius: 0.25rem;
+      padding: 0.15rem 0.5rem;
+    }
+    .slot { outline: 1px dashed #455d60; }
+    .slot .chip { display: block; }
+    #move:checked ~ .track .chip { transform: translateX(36px); }
+    .meter { height: 1rem; border: 1px solid #435b5b; margin-block: 1rem; }
+    .fill { height: 100%; background: #09665b; transform-origin: left; transform: scaleX(.25); }
+    #transition .fill { transition: transform 800ms linear; }
+    #full:checked ~ .meter .fill { transform: scaleX(1); }
+    .checkpoint { font-weight: 650; }
+    .checkpoint::after { content: "尚未确认"; }
+    #run:checked ~ .checkpoint::after { content: "已确认"; }
+    @keyframes confirm-event {
+      0%   { transform: translateX(0); }
+      50%  { transform: translateX(64px); }
+      100% { transform: translateX(32px); }
+    }
+    .token { display: inline-block; }
+    #run:checked ~ .track .token { animation: confirm-event 1.6s linear 1 forwards; }
+    #reduce .fill { transition: transform 1200ms linear; }
+    #complete:checked ~ .meter .fill { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) {
+      #reduce .fill, #transition .fill { transition: none; }
+      #run:checked ~ .track .token { animation: none; transform: translateX(32px); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="实验导航"><a href="../index.html">← 实验目录</a></nav>
+    <h1>绘制与动效</h1>
+    <p>用复选框切换同一个元素的状态。若系统已启用减少动态效果，进度条和确认标记会直接到达终点。</p>
+    <section id="background">
+      <h2>背景的绘制顺序</h2>
+      <input id="swap" type="checkbox"> <label for="swap">交换两张背景图的前后顺序</label>
+      <div class="sheet" aria-label="左侧竖条与上方横条在左上角交叠" role="img"></div>
+      <p>看左上角的交叠处及右下角的空白处。交换后，只有交叠区域改变颜色。</p>
+    </section>
+    <section id="transform">
+      <h2>视觉坐标与布局占位</h2>
+      <input id="move" type="checkbox"> <label for="move">向右平移 36px</label>
+      <div class="track"><span class="slot"><span class="chip">任务 A</span></span><span>任务 B</span></div>
+      <p>虚线描出 A 的原始位置。用 B 的左边缘作参照，观察 A 移动时 B 是否让位。</p>
+    </section>
+    <section id="transition">
+      <h2>两个状态之间的过渡</h2>
+      <input id="full" type="checkbox"> <label for="full">进度从 25% 切换到 100%</label>
+      <div class="meter" aria-hidden="true"><div class="fill"></div></div>
+      <p>勾选，等进度条到达右边缘，再取消。两次变化都经过中间位置。</p>
+    </section>
+    <section id="animation">
+      <h2>关键帧、持续时间与结束状态</h2>
+      <input id="run" type="checkbox"> <label for="run">确认事件</label>
+      <div class="track"><span class="token">事件</span></div>
+      <p class="checkpoint">事件状态：</p>
+      <p>勾选后标记先右移、再回退一段。取消会复位，再次勾选可以重播。</p>
+    </section>
+    <section id="reduce">
+      <h2>响应减少动态效果偏好</h2>
+      <input id="complete" type="checkbox"> <label for="complete">任务已完成</label>
+      <div class="meter" aria-hidden="true"><div class="fill"></div></div>
+      <p>分别在系统默认和模拟 reduce 时切换。比较到达终点的时间，复选框在两种情况下都准确表达任务状态。</p>
+    </section>
+  </main>
+</body>
+</html>

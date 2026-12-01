@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // 对照组故意在页面布局前指定较宽的移动布局视口。
+    if (new URLSearchParams(location.search).get("viewport") === "wide") {
+      document.querySelector('meta[name="viewport"]').content = "width=980";
+    }
+  </script>
+  <title>响应式布局实验 · CSS 复习笔记</title>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .metric-list, .service-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .metric-list span, .service-card span {
+      padding: 0.5rem;
+      color: #12332e;
+      background: #dbede8;
+    }
+    @media (min-width: 640px) {
+      .metric-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .scroll-frame { overflow-x: auto; padding-block: 0.5rem; }
+    .card-slot {
+      container: service / inline-size;
+      width: 240px;
+      outline: 1px dashed #35645b;
+    }
+    #expand-slot:checked ~ .scroll-frame .card-slot { width: 360px; }
+    @container service (min-width: 320px) {
+      .service-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .fluid-bar {
+      width: clamp(72px, 20vw, 144px);
+      height: 1.5rem;
+      background: #176b59;
+    }
+    .image-set { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .image-set figure { margin: 0; }
+    .image-set img {
+      display: block;
+      width: 120px;
+      height: 120px;
+      background: #e2e6e7;
+      outline: 1px solid #435353;
+    }
+    .image-set .natural { max-width: 100%; height: auto; }
+    .image-set .contain { object-fit: contain; }
+    .image-set .cover { object-fit: cover; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav><a href="../index.html">返回实验目录</a></nav>
+    <h1>响应式布局实验</h1>
+    <p>把服务概览放进手机、侧栏和主面板，观察每条规则究竟在测量谁。</p>
+  </header>
+  <main>
+    <section id="viewport">
+      <h2>移动端如何确定布局视口</h2>
+      <p>在开发者工具中选一个手机设备并重新加载。依次打开两种设置，记录设备相同、布局视口不同时的读数。</p>
+      <p><a href="05.html#viewport">跟随设备宽度</a> · <a href="05.html?viewport=wide#viewport">固定为 980px 的对照组</a></p>
+      <p>当前 meta 配置为 <code id="meta-value"></code>，布局视口宽 <output id="view-width"></output> CSS px。</p>
+    </section>
+    <section id="media">
+      <h2>整个页面何时切换列数</h2>
+      <p>用跟随设备宽度的配置，将视口从 639px 调到 640px。观察两项指标从上下排列变为并排。</p>
+      <div class="metric-list"><span>请求量 960 / min</span><span>错误率 0.3%</span></div>
+    </section>
+    <section id="container">
+      <h2>同一张卡片进入不同宽度的插槽</h2>
+      <p>保持窗口宽度，勾选下面的选项。卡片的查询阈值为 320px。</p>
+      <input type="checkbox" id="expand-slot">
+      <label for="expand-slot">把插槽从 240px 加宽到 360px</label>
+      <div class="scroll-frame">
+        <div class="card-slot">
+          <div class="service-card"><span>队列深度 12</span><span>消费者 3 个</span></div>
+        </div>
+      </div>
+    </section>
+    <section id="clamp">
+      <h2>给流式尺寸设上下限</h2>
+      <p>绿条宽度为 <code>clamp(72px, 20vw, 144px)</code>。试用 320、600、900px 三种视口，逐个预测结果。</p>
+      <div class="fluid-bar"></div>
+      <p>当前宽度为 <output id="bar-width"></output>。</p>
+    </section>
+    <section id="image-fit">
+      <h2>宽图进入正方形缩略图时会丢掉什么</h2>
+      <p>原图尺寸为 240 × 120，边缘各有一个橙色圆点。比较三个图框里的圆点和灰色空白。</p>
+      <div class="image-set">
+        <figure>
+          <img class="natural" width="240" height="120" alt="横向示意图，左右两端各有一个圆点"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cpath fill='%231c5b50' d='M0 0h240v120H0z'/%3E%3Cpath fill='%23add8c5' d='M92 100l28-80 28 80z'/%3E%3Cg fill='%23ffbb73'%3E%3Ccircle cx='16' cy='60' r='11'/%3E%3Ccircle cx='224' cy='60' r='11'/%3E%3C/g%3E%3C/svg%3E">
+          <figcaption>自动高度</figcaption>
+        </figure>
+        <figure><img class="contain" width="120" height="120" alt="完整显示横图"><figcaption>contain</figcaption></figure>
+        <figure><img class="cover" width="120" height="120" alt="横图的中央裁切区域"><figcaption>cover</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <script>
+    const original = document.querySelector(".natural");
+    for (const image of document.querySelectorAll(".contain, .cover")) {
+      image.src = original.src;
+    }
+    document.querySelector("#meta-value").textContent = document.querySelector('meta[name="viewport"]').content;
+    function showMeasurements() {
+      document.querySelector("#view-width").value = window.innerWidth;
+      document.querySelector("#bar-width").value = getComputedStyle(document.querySelector(".fluid-bar")).width;
+    }
+    showMeasurements();
+    window.addEventListener("resize", showMeasurements);
+  </script>
+</body>
+</html>
